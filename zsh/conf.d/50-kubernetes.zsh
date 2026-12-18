@@ -42,15 +42,15 @@ CAROLINA_ARTF_CONTEXT_ID="c_artf"
 BELGIUM_ARTF_CONTEXT_ID="e_artf"
 SINGAPORE_ARTF_CONTEXT_ID="s_artf"
 
-function kc() { ktx sc &>/dev/null; k "$@" }
-function ks() { ktx sg &>/dev/null; k "$@" }
-function ko() { ktx or &>/dev/null; k "$@" }
-function ke() { ktx eu &>/dev/null; k "$@" }
-function kp() { ktx or_poc &>/dev/null; k "$@" }
-function ko_artf() { ktx or_artf &>/dev/null; k "$@"}
-function ks_artf() { ktx sg_artf &>/dev/null; k "$@"}
-function kc_artf() { ktx sc_artf &>/dev/null; k "$@"}
-function ke_artf() { ktx eu_artf &>/dev/null; k "$@"}
+function kc() { k --context sc  "$@" }
+function ks() { k --context sg "$@" }
+function ko() { k --context or "$@" }
+function ke() { k --context eu "$@" }
+function kp() { k --context or_poc "$@" }
+function ko_artf() { k --context or_artf "$@"}
+function ks_artf() { k --context sg_artf "$@"}
+function kc_artf() { k --context sc_artf "$@"}
+function ke_artf() { k --context eu_artf "$@"}
 
 function kubectl_ops_handler() {
     context_id=$1

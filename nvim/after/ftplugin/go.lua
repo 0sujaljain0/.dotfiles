@@ -1,16 +1,5 @@
-vim.keymap.set("n", "<leader>bp", function ()
-    vim.cmd.vnew()
-    vim.cmd.term()
-    vim.cmd.wincmd("J")
-    vim.api.nvim_win_set_height(0, 10)
-    local job_id = vim.bo.channel
-    vim.fn.chansend(job_id, { "make build\r\n" })
-end)
-vim.keymap.set("n", "<leader>rp", function ()
-    vim.cmd.vnew()
-    vim.cmd.term()
-    vim.cmd.wincmd("J")
-    vim.api.nvim_win_set_height(0, 10)
-    local job_id = vim.bo.channel
-    vim.fn.chansend(job_id, { "make run\r\n" })
-end)
+-- Go buffers only. (Tabs/gofmt style come from Neovim's own go ftplugin.)
+vim.keymap.set("n", "<leader>gd", function()
+    local symbol = vim.fn.input("go doc > ")
+    if symbol ~= "" then require("config.util").run_to_scratch({ "go", "doc", symbol }, "go") end
+end, { buffer = true, desc = "go doc" })
