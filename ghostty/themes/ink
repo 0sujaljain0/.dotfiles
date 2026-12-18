@@ -1,0 +1,26 @@
+# ink: the terminal side of the Neovim/tmux "ink" palette.
+# Normal colours match the theme's syntax hues; bright colours are lighter
+# versions (8 is the comment gray, so dim shell text stays readable).
+palette = 0=#1e1d1b
+palette = 1=#ff8077
+palette = 2=#97e07f
+palette = 3=#ffd27a
+palette = 4=#90cdff
+palette = 5=#d0bfff
+palette = 6=#6fdcc4
+palette = 7=#ddd8cf
+palette = 8=#878076
+palette = 9=#ffa49c
+palette = 10=#b4e394
+palette = 11=#ffc07f
+palette = 12=#b8dcff
+palette = 13=#ffadbb
+palette = 14=#9ae8d6
+palette = 15=#ffffff
+
+background = #101010
+foreground = #f2eee6
+cursor-color = #ffc07f
+cursor-text = #101010
+selection-background = #35322d
+selection-foreground = #f2eee6

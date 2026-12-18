@@ -1,21 +1,20 @@
 #!/bin/sh
 # ~/.dotfiles/scripts/git-segments.sh
-# usage: git-segments.sh <path> <client_width> <pill_bg> <gold> <orange> <muted> <green> <red>
+# usage: git-segments.sh <path> <client_width> <branch> <modified> <staged> <muted> <conflict> <sep>
 #
-# Emits a rounded "pill" for tmux's status line, or nothing outside a git repo.
-#   < 70 cols  : nothing
-#   < 110 cols :   branch ●               (dot = anything dirty)
-#   < 140 cols :   branch ↑1 ↓2 +3 !2 ?1 ⚑1
-#   otherwise  : ...plus  owner/repo
+# Flat git segment for tmux's status-right (no pill glyphs, so widths stay exact).
+# Prints nothing outside a repo. Ends with a " · " separator when it prints.
+#   < 90 cols   : nothing
+#   < 130 cols  : branch ●            (dot = anything dirty)
+#   otherwise   : branch ↑1 ↓2 +3 !2 ?1 ✗1
 
 path=$1
 width=${2:-200}
-bg=${3:-black} gold=${4:-yellow} orange=${5:-magenta} muted=${6:-brightblack}
-green=${7:-green} red=${8:-red}
+c_branch=${3:-yellow} c_mod=${4:-magenta} c_staged=${5:-green}
+c_muted=${6:-brightblack} c_conflict=${7:-red} c_sep=${8:-brightblack}
 
-[ "$width" -lt 70 ] 2>/dev/null && exit 0
+[ "$width" -lt 90 ] 2>/dev/null && exit 0
 cd "$path" 2>/dev/null || exit 0
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 # One call gives branch, ahead/behind and every changed file.
 # --no-optional-locks: never fight your editor for index.lock.
@@ -31,41 +30,30 @@ eval "$(printf '%s\n' "$status" | awk '
 ')"
 ahead=${ahead:-0} behind=${behind:-0}
 
+[ -z "$head" ] && exit 0
 [ "$head" = "(detached)" ] && head="@$(git rev-parse --short HEAD 2>/dev/null)"
-stashes=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null || echo 0)
 
 trunc() { # trunc <string> <max>
   if [ ${#1} -gt "$2" ]; then printf '%s…' "$(printf '%s' "$1" | cut -c1-$(($2 - 1)))"; else printf '%s' "$1"; fi
 }
 
-dirty=""
-[ "$conflicts" -gt 0 ] && dirty="$dirty #[fg=$red]✗$conflicts"
-[ "$staged"    -gt 0 ] && dirty="$dirty #[fg=$green]+$staged"
-[ "$unstaged"  -gt 0 ] && dirty="$dirty #[fg=$orange]!$unstaged"
-[ "$untracked" -gt 0 ] && dirty="$dirty #[fg=$muted]?$untracked"
-[ "$stashes"   -gt 0 ] && dirty="$dirty #[fg=$muted]⚑$stashes"
+branch_color=$c_branch
+[ "$conflicts" -gt 0 ] && branch_color=$c_conflict
+sep="#[fg=$c_sep] · "
 
-sync=""
-[ "$ahead"  -gt 0 ] && sync="$sync #[fg=$gold]↑$ahead"
-[ "$behind" -gt 0 ] && sync="$sync #[fg=$gold]↓$behind"
-
-branch_color=$gold
-[ "$conflicts" -gt 0 ] && branch_color=$red
-
-open="#[fg=$bg,bg=default]#[bg=$bg]"
-close="#[fg=$bg,bg=default] "
-
-if [ "$width" -lt 110 ]; then
-  mark=""; [ -n "$dirty" ] && mark=" #[fg=$orange]●"
-  printf '%s#[fg=%s,bold] %s#[nobold]%s%s' "$open" "$branch_color" "$(trunc "$head" 18)" "$mark" "$close"
+if [ "$width" -lt 130 ]; then
+  dot=""
+  [ $((staged + unstaged + untracked + conflicts)) -gt 0 ] && dot=" #[fg=$c_mod]●"
+  printf '#[fg=%s]%s%s%s' "$branch_color" "$(trunc "$head" 20)" "$dot" "$sep"
   exit 0
 fi
 
-remote=""
-if [ "$width" -ge 140 ]; then
-  r=$(git remote get-url origin 2>/dev/null | sed -E 's#/*$##; s#\.git$##; s#^.*[:/]([^/]+/[^/]+)$#\1#')
-  [ -n "$r" ] && remote=" #[fg=$muted] $(trunc "$r" 32)"
-fi
+info=""
+[ "$ahead"     -gt 0 ] && info="$info #[fg=$c_branch]↑$ahead"
+[ "$behind"    -gt 0 ] && info="$info #[fg=$c_branch]↓$behind"
+[ "$staged"    -gt 0 ] && info="$info #[fg=$c_staged]+$staged"
+[ "$unstaged"  -gt 0 ] && info="$info #[fg=$c_mod]!$unstaged"
+[ "$untracked" -gt 0 ] && info="$info #[fg=$c_muted]?$untracked"
+[ "$conflicts" -gt 0 ] && info="$info #[fg=$c_conflict]✗$conflicts"
 
-printf '%s#[fg=%s,bold] %s#[nobold]%s%s%s%s' \
-  "$open" "$branch_color" "$(trunc "$head" 28)" "$sync" "$dirty" "$remote" "$close"
+printf '#[fg=%s]%s%s%s' "$branch_color" "$(trunc "$head" 30)" "$info" "$sep"
