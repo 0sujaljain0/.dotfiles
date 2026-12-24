@@ -10,5 +10,5 @@ eval "$(zoxide init zsh)"
 for f in $HOME/.dotfiles/zsh/conf.d/*.zsh(N); do source "$f"; done
 
 
-source $(brew --prefix)/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
