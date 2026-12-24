@@ -6,7 +6,10 @@ o.relativenumber = true
 o.cursorline = true
 o.cursorlineopt = "number" -- highlight only the current line number
 o.signcolumn = "yes"
-o.guicursor = ""
+-- Block cursor, except a thick underline while inserting text. Terminals ignore
+-- the 20%: the thickness is the terminal's (adjust-cursor-thickness in
+-- ghostty/config, cursor_underline_thickness in kitty.conf).
+o.guicursor = "n-v-c-sm-r-cr-o:block,i-ci-ve:hor20"
 o.termguicolors = true
 o.winborder = "single" -- every floating window (hover, signature, diagnostics)
 o.pumborder = "single" -- the completion menu
